@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Для тебя</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#240a15}canvas{display:block}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+const tg=window.Telegram&&Telegram.WebApp; if(tg){tg.ready();tg.expand();}
+const c=document.getElementById('c'),x=c.getContext('2d'),T='для*тебя*';
+let W,H,start=performance.now();
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);}
+addEventListener('resize',size);size();
+function draw(now){
+  const t=(now-start)/1000, grow=1-Math.pow(1-Math.min(t/4,1),3);
+  x.fillStyle='#240a15';x.fillRect(0,0,W,H);
+  const s=Math.max(5,W/78), R=Math.min(W,H)*0.46, cx=W/2, cy=H*0.45;
+  x.font='bold '+s*1.3+'px monospace';x.textBaseline='top';
+  let row=0;
+  for(let py=cy-R*1.1;py<cy+R*1.1;py+=s*1.25,row++){
+    let i=row*3;
+    for(let px=cx-R*1.1;px<cx+R*1.1;px+=s*0.8,i++){
+      const dx=(px-cx)/R, dy=(py-cy)/R, r=Math.hypot(dx,dy), a=Math.atan2(dy,dx);
+      const edge=1+0.06*Math.cos(5*a+1);
+      if(r>edge*grow) continue;
+      const turn=a/(2*Math.PI);
+      let p=r*4.6+turn*2+0.22*Math.sin(3*a+r*7)-t*0.04;
+      p-=Math.floor(p);
+      const light=Math.pow(p,3), side=0.75-0.25*(dx+dy);
+      const wave=0.06*Math.sin(t*2-r*9);
+      const L=Math.max(8,Math.min(85,18+light*60*side+wave*60));
+      x.fillStyle=r<0.07?'hsl(40,90%,65%)':'hsl('+(348+light*6)+',75%,'+L+'%)';
+      x.fillText(T[i%T.length],px,py);
+    }
+  }
+  x.fillStyle='rgba(255,220,225,'+Math.max(0,Math.min(t-3.5,1))+')';
+  x.font='22px serif';x.textAlign='center';x.fillText('Это для тебя ❤️',cx,cy+R*1.2);x.textAlign='left';
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></body></html>
